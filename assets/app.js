@@ -24,6 +24,28 @@
     root.querySelectorAll('img[data-src]').forEach(async (img) => {
       try { img.src = URL.createObjectURL(await fetchFile(img.dataset.src, token, true)); } catch (e) { img.alt = '読み込めませんでした'; }
     });
+    // data-open：非公開リポジトリの HTML（スライドなど）を新しいタブで開く。
+    // 中身のスクリプトがこのサイトのキーに触れないよう、sandbox の iframe（別オリジン扱い）に入れて表示する。
+    root.querySelectorAll('a[data-open]').forEach((a) => {
+      a.addEventListener('click', async (ev) => {
+        ev.preventDefault();
+        const w = window.open('', '_blank');
+        if (!w) { alert('ポップアップがブロックされました。ブラウザで許可してください。'); return; }
+        w.document.title = a.dataset.title || '読み込み中…';
+        w.document.body.style.cssText = 'margin:0;font-family:sans-serif';
+        w.document.body.textContent = '読み込み中…';
+        try {
+          const html = await fetchFile(a.dataset.open, token);
+          const frame = w.document.createElement('iframe');
+          frame.setAttribute('sandbox', 'allow-scripts');
+          frame.srcdoc = html;
+          frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0';
+          w.document.body.replaceChildren(frame);
+          w.document.title = a.dataset.title || a.dataset.open.split('/').pop();
+          frame.focus();
+        } catch (e) { w.document.body.textContent = e.message; }
+      });
+    });
     root.querySelectorAll('a[data-file]').forEach((a) => {
       a.addEventListener('click', async (ev) => {
         ev.preventDefault();
@@ -93,7 +115,9 @@
       if (!site) site = JSON.parse(await fetchFile('site.json', token));
       const m = location.hash.match(/^#\/p\/([\w-]+)$/);
       if (m) {
-        const item = (site.projects || []).concat(site.accounts || [], site.pages || []).find((x) => x.page === m[1]);
+        const find = () => (site.projects || []).concat(site.accounts || [], site.pages || []).find((x) => x.page === m[1]);
+        let item = find();
+        if (!item) { site = JSON.parse(await fetchFile('site.json', token)); item = find(); }
         $('title').textContent = item ? item.title : 'ページ';
         $('lead').textContent = item ? (item.description || '') : '';
         $('page-body').innerHTML = sanitize(await fetchFile(`pages/${m[1]}.html`, token));
