@@ -77,10 +77,13 @@
       if (!site) site = JSON.parse(await fetchFile('site.json', token));
       const m = location.hash.match(/^#\/p\/([\w-]+)$/);
       if (m) {
-        const item = (site.projects || []).concat(site.accounts || []).find((x) => x.page === m[1]);
+        const item = (site.projects || []).concat(site.accounts || [], site.pages || []).find((x) => x.page === m[1]);
         $('title').textContent = item ? item.title : 'ページ';
         $('lead').textContent = item ? (item.description || '') : '';
         $('page-body').innerHTML = sanitize(await fetchFile(`pages/${m[1]}.html`, token));
+        $('page').classList.toggle('bare', !!$('page-body').querySelector(':scope > .cols'));
+        $('back').href = item && item.parent ? `#/p/${item.parent}` : '#/';
+        $('back').textContent = item && item.parent ? '← 前のページへ戻る' : '← トップへ戻る';
         show('page');
       } else {
         $('title').textContent = 'ちゃいるどりいむ アカウント管理';
