@@ -8,7 +8,7 @@
   const getToken = () => sessionStorage.getItem(STORE_KEY) || localStorage.getItem(STORE_KEY);
   const clearToken = () => { sessionStorage.removeItem(STORE_KEY); localStorage.removeItem(STORE_KEY); };
 
-  async function fetchFile(path, token) {
+  async function fetchFile(path, token, asBlob) {
     const res = await fetch(`https://api.github.com/repos/${DATA_REPO}/contents/${path}`, {
       headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github.raw+json' },
       cache: 'no-store',
@@ -16,7 +16,23 @@
     if (res.status === 401) throw new Error('キーが正しくないか、有効期限が切れています。');
     if (res.status === 403 || res.status === 404) throw new Error('このキーでは閲覧できません。管理者に閲覧権限を確認してください。');
     if (!res.ok) throw new Error(`読み込みに失敗しました（${res.status}）。時間をおいて試してください。`);
-    return res.text();
+    return asBlob ? res.blob() : res.text();
+  }
+
+  // 非公開リポジトリの画像やファイルを、トークン付きで読み込んで表示・ダウンロードする
+  function loadAssets(root, token) {
+    root.querySelectorAll('img[data-src]').forEach(async (img) => {
+      try { img.src = URL.createObjectURL(await fetchFile(img.dataset.src, token, true)); } catch (e) { img.alt = '読み込めませんでした'; }
+    });
+    root.querySelectorAll('a[data-file]').forEach((a) => {
+      a.addEventListener('click', async (ev) => {
+        ev.preventDefault();
+        const url = URL.createObjectURL(await fetchFile(a.dataset.file, token, true));
+        const tmp = document.createElement('a'); tmp.href = url; tmp.download = a.dataset.name || a.dataset.file.split('/').pop();
+        document.body.append(tmp); tmp.click(); tmp.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      });
+    });
   }
 
   const safeUrl = (u) => (/^(https?:|mailto:|#\/)/i.test(u || '') ? u : '#/');
@@ -81,6 +97,7 @@
         $('title').textContent = item ? item.title : 'ページ';
         $('lead').textContent = item ? (item.description || '') : '';
         $('page-body').innerHTML = sanitize(await fetchFile(`pages/${m[1]}.html`, token));
+        loadAssets($('page-body'), token);
         $('page').classList.toggle('bare', !!$('page-body').querySelector(':scope > .cols'));
         $('back').href = item && item.parent ? `#/p/${item.parent}` : '#/';
         $('back').textContent = item && item.parent ? '← 前のページへ戻る' : '← トップへ戻る';
