@@ -68,3 +68,9 @@ li:nth-child(even) .lk .dot { background: var(--teal); }
 .back { display: inline-block; margin-bottom: 16px; font-weight: 700; }
 
 .foot { background: var(--pink); color: var(--text); font-size: 13px; font-weight: 500; padding: 24px 0; }
+.page-body h2:first-child { margin-top: 0; }
+.page-body table { width: 100%; border-collapse: collapse; margin: 0 0 8px; font-size: 15px; }
+.page-body th, .page-body td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--pink-line); vertical-align: top; }
+.page-body th { background: var(--pink-pale); font-size: 13px; color: var(--muted); }
+.page-body th:first-child, .page-body td:first-child { width: 30%; font-weight: 700; }
+.page-body p { color: var(--muted); font-size: 14px; }
