@@ -85,4 +85,4 @@ li:nth-child(even) .lk .dot { background: var(--teal); }
 .page-body .card p.sub { margin: 0 0 20px; }
 @media (max-width: 720px) { .hero i { display: none; } }
 .page-body .slide { margin: 0 0 16px; }
-.page-body .slide img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 4px 16px rgba(33,40,54,.12); background: var(--pink-pale); aspect-ratio: 16 / 9; }
+.page-body .slide img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 4px 16px rgba(33,40,54,.12); background: var(--pink-pale); aspect-ratio: auto 16 / 9; }
