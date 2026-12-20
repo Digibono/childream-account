@@ -76,7 +76,8 @@ li:nth-child(even) .lk .dot { background: var(--teal); }
 .page-body tbody tr:nth-child(even) td { background: #fffafb; }
 .page-body th { background: var(--pink-soft); font-size: 14px; font-weight: 700; color: var(--text); }
 .page-body td:first-child { width: 30%; font-weight: 700; white-space: nowrap; }
-.page-body p { color: var(--muted); font-size: 14px; }
+.page-body p { font-size: 15px; }
+.page-body ul { padding-left: 1.3em; margin: 0 0 8px; }
 #page.bare { background: none; box-shadow: none; padding: 0; }
 #page.bare { display: flex; flex-direction: column; }
 #page.bare .back { order: 2; margin: 24px 0 0 8px; }
