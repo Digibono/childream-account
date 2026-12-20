@@ -69,8 +69,11 @@ li:nth-child(even) .lk .dot { background: var(--teal); }
 
 .foot { background: var(--pink); color: var(--text); font-size: 13px; font-weight: 500; padding: 24px 0; }
 .page-body h2:first-child { margin-top: 0; }
-.page-body table { width: 100%; border-collapse: collapse; margin: 0 0 8px; font-size: 15px; }
-.page-body th, .page-body td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--pink-line); vertical-align: top; }
-.page-body th { background: var(--pink-pale); font-size: 13px; color: var(--muted); }
-.page-body th:first-child, .page-body td:first-child { width: 30%; font-weight: 700; }
+.page-body table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 0 0 8px; font-size: 15px; border: 2px solid var(--pink-line); border-radius: 16px; overflow: hidden; }
+.page-body th, .page-body td { text-align: left; padding: 14px 18px; vertical-align: top; border-bottom: 1px solid var(--pink-line); }
+.page-body th + th, .page-body td + td { border-left: 1px solid var(--pink-line); }
+.page-body tbody tr:last-child td { border-bottom: none; }
+.page-body tbody tr:nth-child(even) td { background: #fffafb; }
+.page-body th { background: var(--pink-soft); font-size: 14px; font-weight: 700; color: var(--text); }
+.page-body td:first-child { width: 30%; font-weight: 700; white-space: nowrap; }
 .page-body p { color: var(--muted); font-size: 14px; }
